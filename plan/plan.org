@@ -1,0 +1,24 @@
+#+title: Blueberry Notes
+
+* What will it do?
+
+~Take a batch of photos of notes and make them virtual.~
+*Supported format of notes: .org [emacs], .md, .txt*
+
+
+* Development
+
+** TODO build backend [1/2]
+
+**** Corrector
+- [X] Choose OCR :: Indra-OCR
+- [-] Post-processing the data [1/2]
+  + [ ] Google File Scan
+  + [X] In-build in Indra-OCR [Rotation, Brightness etc.]
+
+**** Extractor
+- [ ] LLM Correction :: Qwen2.5_3b
+
+**** Formatter
+- [ ] Markdown
+- [ ] Org
