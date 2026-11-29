@@ -7,11 +7,18 @@ APP_PATH = '/data/self/02-projects/blueberry'
 TMP_PATH = os.path.join(APP_PATH,'backend/tmp')
 OUT_PATH = os.path.join(APP_PATH,'out')
 
-if not os.path.exists(f'{TMP_PATH}/img'): 
+def exists(path): 
+    bool = os.path.exists(path)
+    return bool
+def run():
+    if not exists(TMP_PATH): 
+        os.mkdir(TMP_PATH)
+    if not exists(f'{TMP_PATH}/img'): 
         os.mkdir(f'{TMP_PATH}/img')
-if not os.path.exists(f'{TMP_PATH}/pdf'): 
+    if not exists(f'{TMP_PATH}/pdf'): 
         os.mkdir(f'{TMP_PATH}/pdf')
-
+    if not exists(OUT_PATH): 
+        os.mkdir(OUT_PATH)
 def to_temp(path): 
     if os.path.isdir(path):
         
@@ -45,9 +52,8 @@ def corrector(llm):
            print(f'correcting {file}')       
            write_to_file(file_path,os.path.join(OUT_PATH,file),llm)
     
-    os.rmdir(TMP_PATH)
+    shutil.rmtree(TMP_PATH,ignore_errors=True)
     os.mkdir(TMP_PATH)
-
 def transcribe(path): 
     to_temp(path)
 
@@ -66,7 +72,8 @@ def transcribe(path):
            for _file in _files: 
                 extract(os.path.join(dir_path,_file),tmp_out_path)
                 print(f'transcribed {_file}')
-#transcribe('backend/tmp_data/')
 
+run()
+transcribe('backend/tmp_data/')
 llm = initiate()
 corrector(llm)
