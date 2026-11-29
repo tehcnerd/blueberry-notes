@@ -1,11 +1,13 @@
 from llama_cpp import Llama
-
-llm = Llama(
-    model_path="/data/self/02-projects/blueberry/backend/models/qwen2.5-3b-instruct-q4_k_m.gguf",  # use the -it (instruct) file
-    n_ctx=8192,
-    n_threads=8,
-    verbose=True,
-)
+import os
+def initiate():
+    llm = Llama(
+        model_path="/data/self/02-projects/blueberry/backend/models/qwen2.5-3b-instruct-q4_k_m.gguf",  # use the -it (instruct) file
+        n_ctx=8192,
+        n_threads=8,
+        verbose=True,
+    )
+    return llm 
 
 SYSTEM = """
 You are an OCR error-correction engine.
@@ -27,7 +29,7 @@ RULES:
 TEXT:
 """
 
-def correct(text: str) -> str:
+def correct(text: str,llm) -> str:
     messages =[{"role": "user", "content": f"Text: {SYSTEM + text}"}]
     out = llm.create_chat_completion(
         messages=messages,
@@ -35,20 +37,21 @@ def correct(text: str) -> str:
     )
     return out["choices"][0]["message"]["content"]
 
-with open("1.md",'r') as r:
-    text = r.readlines()
-    r.close()
-    print(text)
+def write_to_file(o,path_out,llm):
+    with open(o,'r') as r:
+        text = r.readlines()
+        r.close()
+        print(text)
 
-for line in text:     
-    if line == '\n': 
-       continue
-    corrected_line = correct(line)
-    
-    with open("2.md","a") as w: 
-        w.write(corrected_line + '\n')
-        w.close()
-     
-# corrected_text = correct(formatted_text)
-
-
+    for line in text:     
+        if line == '\n': 
+            continue
+        corrected_line = correct(line,llm)
+        
+        if not os.path.exists(path_out): 
+            with open(path_out,'w') as w:
+                w.close()
+        with open(path_out,"a") as w: 
+            w.write(corrected_line + '\n')
+            w.close()
+            

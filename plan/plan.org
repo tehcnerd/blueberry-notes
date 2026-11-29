@@ -7,9 +7,7 @@
 
 
 * Development
-
 ** TODO build backend [1/2]
-
 **** Corrector
 - [X] Choose OCR :: Indra-OCR
 - [-] Post-processing the data [1/2]
@@ -17,8 +15,12 @@
   + [X] In-build in Indra-OCR [Rotation, Brightness etc.]
 
 **** Extractor
-- [ ] LLM Correction :: Qwen2.5_3b
+- [X] LLM Correction :: Qwen2.5_3b
 
 **** Formatter
-- [ ] Markdown
+- [X] Markdown
 - [ ] Org
+** TODO input structure [3/3]
++ [X] per image
++ [X] per folder
++ [X] per folder_1/folder_2
