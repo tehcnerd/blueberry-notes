@@ -24,13 +24,47 @@ RULES:
 7. Do not invent missing information.
 8. If a word is ambiguous, leave it unchanged.
 9. Return only the corrected text.
+10. The CONTEXT below is for reference only. Never copy it into your output. 
 
+CONTEXT (previous corrected lines): 
+{context}
 
-TEXT:
 """
+# SYSTEM = """
+# You are an OCR error-correction engine for handwritten notes.
+# The user message is ONE line of OCR output. Return that same line with obvious OCR misreads fixed.
 
-def correct(text: str,llm) -> str:
-    messages =[{"role": "user", "content": f"Text: {SYSTEM + text}"}]
+# RULES:
+# 1. Fix only clear OCR character errors: a wrongly read letter, a split word ("clos ed") or a merged word. A fix must look like the original. Change a few characters, never swap in a different word.
+# 2. If a word is already a real word, leave it alone, even if another word would fit better.
+# 3. If you are unsure, copy the line unchanged. Under-correcting is better than guessing.
+# 4. If the line is mostly symbols or numbers, or does not read as language, return it exactly as it is.
+# 5. Keep math as written: same symbols, numbers, variables and notation. Do not rewrite it, convert it to LaTeX or add delimiters.
+# 6. Keep the line's length and structure. Do not add, remove, merge or reorder words. Do not complete a cut-off sentence: lines often start or end mid-sentence.
+# 7. Keep headings, bullets and markdown markers exactly as they are.
+# 8. Output only the line. No explanations, quotes, labels, or words like "None".
+# 9. CONTEXT is earlier corrected lines, for reference only. Never copy it into your output.
+
+# EXAMPLES:
+# Input: Tbe set of all vaiues of a varlable
+# Output: The set of all values of a variable
+
+# Input: 2 240.6 2 (0, 0) - 193
+# Output: 2 240.6 2 (0, 0) - 193
+
+# Input: the sequence converges to zero
+# Output: the sequence converges to zero
+
+# CONTEXT (previous corrected lines):
+# {context}
+# """
+
+def correct(text: str,llm, done) -> str:
+    context = "\n".join(done[-5:]) or "(none)"
+    messages =[
+        {"role": "system", "content": SYSTEM.format(context=context)},
+        {"role": "user", "content": text}
+        ]
     out = llm.create_chat_completion(
         messages=messages,
         temperature=0,
@@ -38,6 +72,7 @@ def correct(text: str,llm) -> str:
     return out["choices"][0]["message"]["content"]
 
 def write_to_file(o,path_out,llm):
+    done = []
     with open(o,'r') as r:
         text = r.readlines()
         r.close()
@@ -46,11 +81,13 @@ def write_to_file(o,path_out,llm):
     for line in text:     
         if line == '\n': 
             continue
-        corrected_line = correct(line,llm)
+        corrected_line = correct(line,llm,done)
+        done.append(corrected_line)
         
         if not os.path.exists(path_out): 
             with open(path_out,'w') as w:
                 w.close()
+
         with open(path_out,"a") as w: 
             w.write(corrected_line + '\n')
             w.close()
