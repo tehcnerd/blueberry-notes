@@ -8,4 +8,4 @@ def extract(path_in, o):
     page = conv.ocr(gray)  
     with open(o,'a') as r:
         r.write(page.markdown)
-        r.write('\n\n')
+        r.write('\n')

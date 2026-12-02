@@ -5,7 +5,6 @@
 ~Take a batch of photos of notes and make them virtual.~
 *Supported format of notes: .org [emacs], .md, .txt*
 
-
 * Development
 ** TODO build backend [1/2]
 **** Corrector
@@ -20,7 +19,7 @@
 **** Formatter
 - [X] Markdown
 - [ ] Org
-** TODO input structure [3/3]
+** DONE input structure [3/3]
 + [X] per image
 + [X] per folder
 + [X] per folder_1/folder_2
