@@ -2,23 +2,27 @@ from extractor import extract
 from corrector import write_to_file, initiate
 import os 
 import shutil 
+import pymupdf
 
 APP_PATH = '/data/self/02-projects/blueberry'
-TMP_PATH = os.path.join(APP_PATH,'backend/tmp')
+TMP_PATH = os.path.join(APP_PATH,'backend/tmp/')
 OUT_PATH = os.path.join(APP_PATH,'out')
+DATA = os.path.join(APP_PATH, 'backend/tmp_data/')
 
 def exists(path): 
     bool = os.path.exists(path)
     return bool
+
 def run():
     if not exists(TMP_PATH): 
         os.mkdir(TMP_PATH)
-    if not exists(f'{TMP_PATH}/img'): 
+    if not exists(f'{TMP_PATH}/img/'): 
         os.mkdir(f'{TMP_PATH}/img')
-    if not exists(f'{TMP_PATH}/pdf'): 
+    if not exists(f'{TMP_PATH}/pdf/'): 
         os.mkdir(f'{TMP_PATH}/pdf')
     if not exists(OUT_PATH): 
         os.mkdir(OUT_PATH)
+       
 def to_temp(path): 
     if os.path.isdir(path):
         
@@ -35,12 +39,31 @@ def to_temp(path):
                for _file in _files:
                     if _file.endswith((".png",".jpeg",".jpg")): 
                         shutil.copy2(os.path.join(dir_path,_file),f'{TMP_PATH}/{file}')
+                    
+                    elif _file.endswith(".pdf"):
+                        pdf_path = os.path.join(dir_path,_file)
+                        print(pdf_path)
+                        os.mkdir(f'{TMP_PATH}/{file}/{_file.strip('.')}')
+                        doc = pymupdf.open(pdf_path)
+                        for page_num in range(len(doc)):
+                            page = doc.load_page(page_num)
+                            pix = page.get_pixmap(dpi=300)
+                            pix.save(f'{TMP_PATH}/{file}/{_file.strip('.')}/{_file.strip('.')}{page_num + 1}.png')
+                                
 
             elif file.endswith((".png",".jpeg",".jpg")): 
-                shutil.copy2(os.path.join(path,file), f'{TMP_PATH}/img')
+                shutil.copy2(os.path.join(path,file), f'{TMP_PATH}/img/')
         
             elif file.endswith('.pdf'):
-                shutil.copy2(os.path.join(path,file), f'{TMP_PATH}/pdf')
+                pdf_path = os.path.join(path,file)
+                os.mkdir(f'{TMP_PATH}/pdf/{file.strip('.')}')
+                print(pdf_path)
+                doc = pymupdf.open(pdf_path)
+                for page_num in range(len(doc)):
+                    page = doc.load_page(page_num)
+                    pix = page.get_pixmap(dpi=300)
+                    pix.save(f'{TMP_PATH}/pdf/{file}/{file}{page_num + 1}.png')
+
 def corrector(llm): 
     files = os.listdir(TMP_PATH)
 
@@ -54,6 +77,7 @@ def corrector(llm):
     
     shutil.rmtree(TMP_PATH,ignore_errors=True)
     os.mkdir(TMP_PATH)
+
 def transcribe(path): 
     to_temp(path)
 
@@ -74,6 +98,7 @@ def transcribe(path):
                 print(f'transcribed {_file}')
 
 run()
-transcribe('backend/tmp_data/')
+to_temp(DATA)
+transcribe(DATA)
 llm = initiate()
 corrector(llm)
