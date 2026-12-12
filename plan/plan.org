@@ -6,20 +6,23 @@
 *Supported format of notes: .org [emacs], .md, .txt*
 
 * Development
-** TODO build backend [1/2]
-**** Corrector
+** DONE build backend [3/3]
+**** DONE Corrector [2/2]
 - [X] Choose OCR :: Indra-OCR
-- [-] Post-processing the data [1/2]
-  + [ ] Google File Scan
+- [X] Post-processing the data [2/2]
+  + [X] Google File Scan
   + [X] In-build in Indra-OCR [Rotation, Brightness etc.]
 
-**** Extractor
+**** DONE Extractor
 - [X] LLM Correction :: Qwen2.5_3b
 
-**** Formatter
+**** DONE Formatter
 - [X] Markdown
-- [ ] Org
+- [X] Org
 ** DONE input structure [3/3]
 + [X] per image
 + [X] per folder
 + [X] per folder_1/folder_2
+** TODO build frontend [1/2]
+- [X] html page
+- [ ] file/folder upload over a webserver

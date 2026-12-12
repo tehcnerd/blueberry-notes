@@ -1,6 +1,8 @@
-backend/models
-backend/__pycache__
+node_modules/
+plan/ 
+package-lock.json
+package.json
 out/
-backend/tmp
-backend/tmp_data
-frontend/
+backend/models/
+backend/data/
+backend/__pycache__/

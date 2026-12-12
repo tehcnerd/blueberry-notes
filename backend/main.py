@@ -7,7 +7,7 @@ import pymupdf
 APP_PATH = '/data/self/02-projects/blueberry'
 TMP_PATH = os.path.join(APP_PATH,'backend/tmp/')
 OUT_PATH = os.path.join(APP_PATH,'out')
-DATA = os.path.join(APP_PATH, 'backend/tmp_data/')
+DATA = os.path.join(APP_PATH, 'backend/data/')
 
 def exists(path): 
     bool = os.path.exists(path)
@@ -56,13 +56,13 @@ def to_temp(path):
         
             elif file.endswith('.pdf'):
                 pdf_path = os.path.join(path,file)
-                os.mkdir(f'{TMP_PATH}/pdf/{file.strip('.')}')
+                os.makedirs(f'{TMP_PATH}/{file.strip('.')}',exist_ok=True)
                 print(pdf_path)
                 doc = pymupdf.open(pdf_path)
                 for page_num in range(len(doc)):
                     page = doc.load_page(page_num)
                     pix = page.get_pixmap(dpi=300)
-                    pix.save(f'{TMP_PATH}/pdf/{file}/{file}{page_num + 1}.png')
+                    pix.save(f'{TMP_PATH}/{file}/{file.strip('.pdf')}_{page_num + 1}.png')
 
 def corrector(llm): 
     files = os.listdir(TMP_PATH)
@@ -80,7 +80,6 @@ def corrector(llm):
 
 def transcribe(path): 
     to_temp(path)
-
     files = os.listdir(TMP_PATH) 
 
     for file in files: 
@@ -92,13 +91,16 @@ def transcribe(path):
 
            dir_path = os.path.join(TMP_PATH,file)
            _files = os.listdir(dir_path)
-           
+           _files.sort(key=lambda f: os.path.getmtime(os.path.join(dir_path,f)))
            for _file in _files: 
                 extract(os.path.join(dir_path,_file),tmp_out_path)
                 print(f'transcribed {_file}')
 
-run()
-to_temp(DATA)
-transcribe(DATA)
-llm = initiate()
-corrector(llm)
+
+if __name__ == "__main__": 
+
+    # run()
+    # to_temp(DATA)
+    transcribe(DATA)
+    # llm = initiate()
+    # corrector(llm)
