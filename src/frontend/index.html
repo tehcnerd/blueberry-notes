@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<head>
+    <title>blueberry-send</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="background-color: black; display: flex; flex-direction: column;">
+    <div style="color:yellow; background-color:blue; display: inline-block; padding: 12px;">
+        <div>
+            <label>Files:</label><br>
+            <input type="file" id="fileInput" multiple style="padding: 12px 20px; font-size: 16px;">
+        </div>
+        <div style="margin-top: 16px;">
+            <label>Folder:</label><br>
+            <input type="file" id="folderInput" webkitdirectory multiple style="padding: 12px 20px; font-size: 16px;">
+        </div>
+        <button onclick="upload()" style="padding: 10px 20px; margin-top: 20px; font-size: 16px;">Upload</button>
+        <p id="status"></p>
+    </div>
+    <script>
+        async function upload() {
+            const files = [
+                ...document.getElementById("fileInput").files,
+                ...document.getElementById("folderInput").files
+            ];
+            if (!files.length) return;
+
+            const formData = new FormData();
+            for (const file of files) {
+                // webkitRelativePath is "" for plain files, so this falls back to file.name
+                formData.append("files", file, file.webkitRelativePath || file.name);
+            }
+
+            const status = document.getElementById("status");
+            status.textContent = "Uploading...";
+
+            try {
+                const response = await fetch("/upload", { method: "POST", body: formData });
+                if (!response.ok) throw new Error(`Server returned ${response.status}`);
+                const result = await response.json();
+                status.textContent = `Uploaded ${result.uploaded_count} files!`;
+            } catch (err) {
+                status.textContent = `Upload failed: ${err.message}`;
+            }
+        }
+    </script>
+</body>

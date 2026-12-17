@@ -1,0 +1,130 @@
+from src.backend.extractor import extract, initiate_ocr
+from src.backend.corrector import write_to_file, initiate
+import os 
+import shutil
+import time 
+import pymupdf
+from pathlib import Path 
+import secrets
+import string 
+
+alphabets = string.ascii_uppercase + string.digits # for .cache random folder names
+transcribed = []
+corrected = []
+
+
+APP_PATH = Path(__file__).parent.parent.parent
+TMP_PATH = APP_PATH / "src/backend/tmp"
+OUT_PATH = APP_PATH / "out"
+DATA = APP_PATH / "src/backend/data"
+
+def initialize():
+    os.makedirs(TMP_PATH,exist_ok=True)
+    os.makedirs(TMP_PATH / "img",exist_ok=True)
+    os.makedirs(TMP_PATH / "pdf", exist_ok=True)
+    os.makedirs(APP_PATH / "out", exist_ok=True)
+    os.makedirs(DATA , exist_ok=True)
+    os.makedirs(TMP_PATH.parent / ".cache", exist_ok=True)
+       
+def to_temp(path): 
+    print('\nPreparing files...')
+    if os.path.isdir(path):
+        
+        dirs = os.listdir(path)
+        for df in dirs: 
+            if os.path.isdir(path / df): 
+               dir_path = path / df
+               _files = os.listdir(dir_path)
+
+               os.makedirs(TMP_PATH / df, exist_ok=True) 
+
+               for _file in _files:
+                    if _file.endswith((".png",".jpeg",".jpg")): 
+                        shutil.copy2(dir_path / _file, TMP_PATH / df)
+                    
+                    elif _file.endswith(".pdf"):
+                        pdf_path = dir_path / _file
+                        os.makedirs(TMP_PATH / df / _file.strip('.'), exist_ok=True)
+                        print(f'Extracting {pdf_path}')
+                        doc = pymupdf.open(pdf_path)
+                        for page_num in range(len(doc)):
+                            page = doc.load_page(page_num)
+                            pix = page.get_pixmap(dpi=300)
+                            pix.save(f'{TMP_PATH}/{df}/{_file.strip('.')}/{_file.strip('.')}_{page_num + 1}.png')
+                                
+
+            elif df.endswith((".png",".jpeg",".jpg")): 
+                shutil.copy2(path / df, TMP_PATH / "img/")
+        
+            elif df.endswith('.pdf'):
+                pdf_path = os.path.join(path,df)
+                os.makedirs(f'{TMP_PATH}/{df.strip('.')}',exist_ok=True)
+                
+                doc = pymupdf.open(pdf_path)
+                for page_num in range(len(doc)):
+                    page = doc.load_page(page_num)
+                    pix = page.get_pixmap(dpi=300)
+                    pix.save(f'{TMP_PATH}/{df}/{df.strip('.pdf')}_{page_num + 1}.png')
+
+def corrector(do): 
+    llm = initiate()
+    if do == True:
+        files = os.listdir(TMP_PATH / "toc")
+        for file in files: 
+            if file.endswith(".md"):
+                file_path = TMP_PATH / "toc" / file
+                print(file_path)
+            if os.path.getsize(file_path) == 0:
+                continue 
+            print(f'correcting {file}')       
+            write_to_file(file_path,os.path.join(OUT_PATH,file),llm)
+            corrected.append(file)
+    else:
+        files_to_move = os.listdir(TMP_PATH / "toc")
+        for file in files_to_move:
+            if file.endswith(".md"):
+                shutil.move(TMP_PATH / "toc" / file, OUT_PATH) 
+        print('\nSkipping Correction...')
+    
+def quit():
+    rand = "".join(secrets.choice(alphabets) for _ in range(20))
+    shutil.rmtree(TMP_PATH,ignore_errors=True)
+    shutil.copytree(DATA,TMP_PATH.parent / ".cache" / str(rand))
+    shutil.rmtree(DATA, ignore_errors=True)
+    os.makedirs(DATA , exist_ok=True)
+
+def transcribe(path): 
+    dirs = os.listdir(TMP_PATH) 
+    conv = initiate_ocr()
+    for sdir in dirs: 
+        dir_path = TMP_PATH / sdir
+        if os.path.isdir(dir_path):
+            if len(os.listdir(dir_path))>0:
+                tmp_out_path =  TMP_PATH / f'toc/{sdir}_out.md'
+                tmp_out_path.parent.mkdir(parents=True, exist_ok=True) 
+                tmp_out_path.touch()
+
+            files = os.listdir(dir_path)
+            files.sort(key=lambda f: os.path.getmtime(dir_path / f))
+            print(f'files in {dir_path}: {files}\n')
+            for file in files: 
+                extract(dir_path / file,tmp_out_path, conv)
+                transcribed.append(file)
+                print(f'transcribed {file}')
+
+def start(to_correct): 
+    try:
+        initialize()
+        print(f"Uploads at: {DATA}, \n Saved in: {OUT_PATH}")
+        print("Waiting for files...")
+        while len(os.listdir(DATA))<=0:
+            time.sleep(0.5)
+            pass
+        to_temp(DATA)
+        transcribe(DATA)
+        print("Transcribed:", transcribed)
+        corrector(to_correct)
+        print('\nCorrected:', corrected)
+        quit()
+    except Exception as e:
+        print(e)

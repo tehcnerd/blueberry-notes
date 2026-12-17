@@ -1,11 +1,15 @@
 from llama_cpp import Llama
 import os
+from pathlib import Path
+
+MODEL_PATH = str(Path(__file__).resolve().parent / "models/qwen2.5-3b-instruct-q4_k_m.gguf")
+
 def initiate():
     llm = Llama(
-        model_path="/data/self/02-projects/blueberry/backend/models/qwen2.5-3b-instruct-q4_k_m.gguf",  # use the -it (instruct) file
+        model_path=MODEL_PATH,  # use the -it (instruct) file
         n_ctx=8192,
         n_threads=8,
-        verbose=True,
+        verbose=False,
     )
     return llm 
 
