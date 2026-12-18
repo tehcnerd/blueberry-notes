@@ -1,5 +1,4 @@
 from llama_cpp import Llama
-import os
 from pathlib import Path
 
 MODEL_PATH = str(Path(__file__).resolve().parent / "models/qwen2.5-3b-instruct-q4_k_m.gguf")
@@ -77,30 +76,19 @@ def correct(text: str,llm, done) -> str:
 
 def write_to_file(o,path_out,llm):
     done = []
-    with open(o,'r') as r:
+    with open(o,'r',encoding='utf-8') as r:
         text = r.readlines()
-        r.close()
 
-    for line in text:     
-        if line == '\n': 
-            with open(path_out,"a") as w: 
-                w.write('\n')
-                w.close()
-            continue
+    # path_out is expected to be a fresh path (start.py picks one that doesn't exist yet),
+    # so it is created once here and each corrected line is appended as we go.
+    with open(path_out,'w',encoding='utf-8') as w:
+        for line in text:
+            if line == '\n':
+                w.write('\n')   # keep paragraph spacing from the raw OCR
+                continue
 
-        corrected_line = correct(line,llm,done)
-        done.append(corrected_line)
-        
-        if os.path.exists(path_out):
-            num = Path(path_out).stem[-1]
-            if num.isdigit == False: 
-                path_out = path_out + "1"
-            elif num.isdigit == True:
-                num += 1 
-                path_out = path_out + "num"
-            
+            corrected_line = correct(line,llm,done)
+            done.append(corrected_line)
 
-        with open(path_out,"a") as w: 
-            w.write(corrected_line + '\n')
-            w.close()
-            
+            w.write(corrected_line.rstrip('\n') + '\n')
+            w.flush()          # partial output survives an interrupted run
