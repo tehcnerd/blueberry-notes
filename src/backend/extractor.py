@@ -8,7 +8,7 @@ def initiate_ocr():
 def extract(path_in, o, conv):
     gray = cv2.cvtColor(cv2.imread(path_in), cv2.COLOR_BGR2GRAY)
     page = conv.ocr(gray)  
-    with open(o,'a') as r:
+    with open(o,'a', encoding='utf-8') as r:
         r.write(page.markdown)
         r.write('\n')
         r.close()

@@ -8,10 +8,14 @@ from pathlib import Path
 import secrets
 import string 
 
+GREEN = "\x1b[32m"
+YELLOW = "\x1b[33m"
+RED = "\x1b[31m"
+RESET = "\x1b[0m"
+
 alphabets = string.ascii_uppercase + string.digits # for .cache random folder names
 transcribed = []
 corrected = []
-
 
 APP_PATH = Path(__file__).parent.parent.parent
 TMP_PATH = APP_PATH / "src/backend/tmp"
@@ -27,7 +31,7 @@ def initialize():
     os.makedirs(TMP_PATH.parent / ".cache", exist_ok=True)
        
 def to_temp(path): 
-    print('\nPreparing files...')
+    print(f'\n{GREEN}INFO{RESET}:       Preparing files...')
     if os.path.isdir(path):
         
         dirs = os.listdir(path)
@@ -45,7 +49,7 @@ def to_temp(path):
                     elif _file.endswith(".pdf"):
                         pdf_path = dir_path / _file
                         os.makedirs(TMP_PATH / df / _file.strip('.'), exist_ok=True)
-                        print(f'Extracting {pdf_path}')
+                        print(f'{GREEN}INFO{RESET}:     Extracting {pdf_path}')
                         doc = pymupdf.open(pdf_path)
                         for page_num in range(len(doc)):
                             page = doc.load_page(page_num)
@@ -73,10 +77,9 @@ def corrector(do):
         for file in files: 
             if file.endswith(".md"):
                 file_path = TMP_PATH / "toc" / file
-                print(file_path)
             if os.path.getsize(file_path) == 0:
                 continue 
-            print(f'correcting {file}')       
+            print(f'{GREEN}INFO{RESET}:     correcting {file}')       
             write_to_file(file_path,os.path.join(OUT_PATH,file),llm)
             corrected.append(file)
     else:
@@ -84,7 +87,7 @@ def corrector(do):
         for file in files_to_move:
             if file.endswith(".md"):
                 shutil.move(TMP_PATH / "toc" / file, OUT_PATH) 
-        print('\nSkipping Correction...')
+        print(f'{GREEN}INFO{RESET}:     Skipping Correction...')
     
 def quit():
     rand = "".join(secrets.choice(alphabets) for _ in range(20))
@@ -106,25 +109,27 @@ def transcribe(path):
 
             files = os.listdir(dir_path)
             files.sort(key=lambda f: os.path.getmtime(dir_path / f))
-            print(f'files in {dir_path}: {files}\n')
+            print(f'{GREEN}INFO{RESET}:     files in {dir_path}: {files}')
             for file in files: 
                 extract(dir_path / file,tmp_out_path, conv)
                 transcribed.append(file)
-                print(f'transcribed {file}')
+                print(f'{GREEN}INFO{RESET}:     transcribed {file}')
 
 def start(to_correct): 
     try:
         initialize()
-        print(f"Uploads at: {DATA}, \n Saved in: {OUT_PATH}")
-        print("Waiting for files...")
+        print(f"{GREEN}INFO{RESET}:     {YELLOW}uploads{RESET}: {DATA}")
+        print(f"{GREEN}INFO{RESET}:     {YELLOW}saved{RESET}: {OUT_PATH}")
+        print(f"{GREEN}INFO{RESET}:     Waiting for files...")
         while len(os.listdir(DATA))<=0:
             time.sleep(0.5)
             pass
         to_temp(DATA)
         transcribe(DATA)
-        print("Transcribed:", transcribed)
+        print(f"{GREEN}INFO{RESET}:     Transcribed:", transcribed)
         corrector(to_correct)
-        print('\nCorrected:', corrected)
+        print(f'{GREEN}INFO{RESET}:     Corrected:', corrected)
         quit()
-    except Exception as e:
-        print(e)
+
+    except KeyboardInterrupt:
+        print("{GREEN}INFO{RESET}:     Quitting...")

@@ -6,7 +6,7 @@ MODEL_PATH = str(Path(__file__).resolve().parent / "models/qwen2.5-3b-instruct-q
 
 def initiate():
     llm = Llama(
-        model_path=MODEL_PATH,  # use the -it (instruct) file
+        model_path=MODEL_PATH,
         n_ctx=8192,
         n_threads=8,
         verbose=False,
@@ -80,7 +80,6 @@ def write_to_file(o,path_out,llm):
     with open(o,'r') as r:
         text = r.readlines()
         r.close()
-        print(text)
 
     for line in text:     
         if line == '\n': 
