@@ -1,9 +1,9 @@
-from llama_cpp import Llama
 from pathlib import Path
 
 MODEL_PATH = str(Path(__file__).resolve().parent / "models/qwen2.5-3b-instruct-q4_k_m.gguf")
 
 def initiate():
+    from llama_cpp import Llama
     llm = Llama(
         model_path=MODEL_PATH,
         n_ctx=8192,
