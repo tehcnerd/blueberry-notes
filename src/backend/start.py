@@ -23,6 +23,7 @@ OUT_PATH = APP_PATH / "out"
 DATA = APP_PATH / "src/backend/data"
 
 def initialize():
+    """Initialize and create missing folders."""
     os.makedirs(TMP_PATH,exist_ok=True)
     os.makedirs(TMP_PATH / "img",exist_ok=True)
     os.makedirs(TMP_PATH / "pdf", exist_ok=True)
@@ -31,6 +32,7 @@ def initialize():
     os.makedirs(TMP_PATH.parent / ".cache", exist_ok=True)
        
 def to_temp(path): 
+    """Move the files and folders in data/ for structured transcription and pipeline."""
     print(f'\n{GREEN}INFO{RESET}:       Preparing files...')
     if os.path.isdir(path):
         
@@ -70,26 +72,40 @@ def to_temp(path):
                     pix = page.get_pixmap(dpi=300)
                     pix.save(f'{TMP_PATH}/{df}/{df.strip('.pdf')}_{page_num + 1}.png')
 
+def unique_path(directory, name):
+    """Return directory/name, or directory/<stem>-1<ext>, -2, ... if that name is taken,
+    so a repeat run never collides with or overwrites earlier output."""
+    directory = Path(directory)
+    candidate = directory / name
+    stem, suffix = candidate.stem, candidate.suffix
+    n = 1
+    while candidate.exists():
+        candidate = directory / f"{stem}-{n}{suffix}"
+        n += 1
+    return candidate
+
 def corrector(do): 
+    """Correction++"""
+    toc = TMP_PATH / "toc"
     if do == True:
         llm = initiate()
-        files = os.listdir(TMP_PATH / "toc")
-        for file in files: 
-            if file.endswith(".md"):
-                file_path = TMP_PATH / "toc" / file
+        for file in os.listdir(toc):
+            if not file.endswith(".md"):
+                continue
+            file_path = toc / file
             if os.path.getsize(file_path) == 0:
-                continue 
-            print(f'{GREEN}INFO{RESET}:     correcting {file}')       
-            write_to_file(file_path,os.path.join(OUT_PATH,file),llm)
+                continue
+            print(f'{GREEN}INFO{RESET}:     correcting {file}')
+            write_to_file(file_path, unique_path(OUT_PATH, file), llm)
             corrected.append(file)
     else:
-        files_to_move = os.listdir(TMP_PATH / "toc")
-        for file in files_to_move:
+        for file in os.listdir(toc):
             if file.endswith(".md"):
-                shutil.move(TMP_PATH / "toc" / file, OUT_PATH) 
+                shutil.move(toc / file, unique_path(OUT_PATH, file))
         print(f'{GREEN}INFO{RESET}:     Skipping Correction...')
     
 def quit():
+    """Quit and cache the /data folder"""
     rand = "".join(secrets.choice(alphabets) for _ in range(20))
     shutil.rmtree(TMP_PATH,ignore_errors=True)
     shutil.copytree(DATA,TMP_PATH.parent / ".cache" / str(rand))
@@ -97,6 +113,7 @@ def quit():
     os.makedirs(DATA , exist_ok=True)
 
 def transcribe(path): 
+    """Transcribe the png files saved in tmp/ and save it to tmp/toc/"""
     dirs = os.listdir(TMP_PATH) 
     conv = initiate_ocr()
     for sdir in dirs: 
@@ -116,6 +133,7 @@ def transcribe(path):
                 print(f'{GREEN}INFO{RESET}:     transcribed {file}')
 
 def start(to_correct): 
+    """Start the transcription, watches the data/ directory for changes, and fires on change."""
     try:
         initialize()
         print(f"{GREEN}INFO{RESET}:     {YELLOW}uploads{RESET}: {DATA}")

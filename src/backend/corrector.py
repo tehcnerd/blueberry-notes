@@ -98,8 +98,7 @@ def write_to_file(o,path_out,llm):
             elif num.isdigit == True:
                 num += 1 
                 path_out = path_out + "num"
-            with open(path_out,'w') as w:
-                w.close()
+            
 
         with open(path_out,"a") as w: 
             w.write(corrected_line + '\n')
