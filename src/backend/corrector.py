@@ -83,11 +83,21 @@ def write_to_file(o,path_out,llm):
 
     for line in text:     
         if line == '\n': 
+            with open(path_out,"a") as w: 
+                w.write('\n')
+                w.close()
             continue
+
         corrected_line = correct(line,llm,done)
         done.append(corrected_line)
         
-        if not os.path.exists(path_out): 
+        if os.path.exists(path_out):
+            num = Path(path_out).stem[-1]
+            if num.isdigit == False: 
+                path_out = path_out + "1"
+            elif num.isdigit == True:
+                num += 1 
+                path_out = path_out + "num"
             with open(path_out,'w') as w:
                 w.close()
 

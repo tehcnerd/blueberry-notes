@@ -71,8 +71,8 @@ def to_temp(path):
                     pix.save(f'{TMP_PATH}/{df}/{df.strip('.pdf')}_{page_num + 1}.png')
 
 def corrector(do): 
-    llm = initiate()
     if do == True:
+        llm = initiate()
         files = os.listdir(TMP_PATH / "toc")
         for file in files: 
             if file.endswith(".md"):
