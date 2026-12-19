@@ -1,10 +1,9 @@
 # blueberry-notes
 
-Turn photos, scans and PDFs of notes into markdown, locally. Upload through a web page hosted locally. 
-
+Turn photos, scans and PDFs of notes into markdown, locally.
 ## Setup
 
-Needs Python 3.12+.
+Needs Python 3.12+
 
 ```bash
 git clone https://github.com/tehcnerd/blueberry-notes
